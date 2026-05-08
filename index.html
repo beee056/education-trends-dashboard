@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教育トレンドダッシュボード | Education Insights</title>
+    
+    <!-- Google Fonts - Distinctive Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>教育トレンドダッシュボード</h1>
+                    <span class="subtitle">日本の教育から世界のベストプラクティスまで、AI×教育・プログラミング教育・ノンデジタルスキルまで涵盖した教育トレンド情報プラットフォーム</span>
+                </div>
+                <div class="header-right">
+                    <button class="header-btn primary" id="translateAllBtn">🌐 翻訳する</button>
+                    <button class="header-btn secondary" id="refreshBtn">🔄 更新</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="知りたいことを検索...（例：生成AI Finland 教育改革）">
+            <select id="platformFilter">
+                <option value="all">全てのソース</option>
+                <option value="Research">研究機関</option>
+                <option value="Tutorial">チュートリアル</option>
+                <option value="Article">記事</option>
+            </select>
+            <select id="categoryFilter">
+                <option value="all">全てのカテゴリ</option>
+                <option value="ai-ed">AI教育</option>
+                <option value="policy">教育政策</option>
+                <option value="learning-method">学習方法</option>
+                <option value="global-ed">グローバル教育</option>
+                <option value="assessment">評価・試験</option>
+                <option value="teacher">先生支援</option>
+                <option value="parenting">家庭教育</option>
+                <option value="language">言語教育</option>
+                <option value="robotics">ロボティクス</option>
+                <option value="maker">Maker教育</option>
+                <option value="analytics">学習分析</option>
+            </select>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="trends" onclick="switchTab('trends')">📈 教育トレンド</button>
+            <button class="tab-btn" data-tab="hacks" onclick="switchTab('hacks')">💡 学習ハック集</button>
+            <button class="tab-btn" data-tab="tools" onclick="switchTab('tools')">🛠️ 教育ツール</button>
+            <button class="tab-btn" data-tab="repos" onclick="switchTab('repos')">📚 オープンリソース</button>
+            <button class="tab-btn" data-tab="compare" onclick="switchTab('compare')">🌍 世界比較</button>
+            <button class="tab-btn" data-tab="discover" onclick="switchTab('discover')">🔍 コンテンツ発見</button>
+            <button class="tab-btn" data-tab="inspiration" onclick="switchTab('inspiration')">💼 教材開発</button>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span>表示:</span>
+                <span class="stat-value" id="count">0</span>
+                <span>件</span>
+            </div>
+            <div class="stat-item">
+                <span>トレンド:</span>
+                <span class="stat-value">56</span>
+                <span>件</span>
+            </div>
+            <div class="stat-item">
+                <span>ハック:</span>
+                <span class="stat-value">14</span>
+                <span>件</span>
+            </div>
+            <div class="stat-item">
+                <span>ツール:</span>
+                <span class="stat-value">20</span>
+                <span>件</span>
+            </div>
+            <div class="stat-item">
+                <span>リポジトリ:</span>
+                <span class="stat-value">10</span>
+                <span>件</span>
+            </div>
+            <div class="last-updated">
+                最終更新: <span id="last-updated">-</span>
+            </div>
+        </div>
+
+        <div id="trends-section" class="content-section active">
+            <div id="trends-container" class="card-grid"></div>
+        </div>
+        
+        <div id="hacks-section" class="content-section">
+            <div id="hacks-container" class="card-grid"></div>
+        </div>
+        
+        <div id="tools-section" class="content-section">
+            <div id="tools-container" class="card-grid"></div>
+        </div>
+        
+        <div id="repos-section" class="content-section">
+            <div id="repos-container" class="card-grid"></div>
+        </div>
+
+        <div id="compare-section" class="content-section">
+            <div class="compare-container">
+                <div class="compare-header">
+                    <h2>🌍 教育指標的世界比較</h2>
+                    <p class="compare-subtitle">複数の国と指標を比較して教育改革のヒントを発見</p>
+                </div>
+                
+                <div class="compare-controls">
+                    <div class="control-group">
+                        <h3>📊 指標を選択</h3>
+                        <div class="checkbox-group" id="indicator-checkboxes">
+                            <label><input type="checkbox" value="pisa" checked> PISAスコア</label>
+                            <label><input type="checkbox" value="gdp"> 教育GDP割合</label>
+                            <label><input type="checkbox" value="salary"> 教師給与</label>
+                            <label><input type="checkbox" value="hours"> 学習時間</label>
+                            <label><input type="checkbox" value="expenditure"> 1人当たり教育支出</label>
+                            <label><input type="checkbox" value="technology"> 技術統合度</label>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h3>🌐 国を選択</h3>
+                        <div class="checkbox-group" id="country-checkboxes">
+                            <label><input type="checkbox" value="japan" checked> 日本</label>
+                            <label><input type="checkbox" value="finland" checked> Finland</label>
+                            <label><input type="checkbox" value="singapore" checked> Singapore</label>
+                            <label><input type="checkbox" value="korea"> Korea</label>
+                            <label><input type="checkbox" value="usa"> USA</label>
+                            <label><input type="checkbox" value="uk"> UK</label>
+                            <label><input type="checkbox" value="germany"> ドイツ</label>
+                            <label><input type="checkbox" value="china"> 中国</label>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h3>📈 グラフタイプ</h3>
+                        <div class="chart-type-selector">
+                            <label><input type="radio" name="chartType" value="radar" checked> レーダーチャート</label>
+                            <label><input type="radio" name="chartType" value="bar"> 棒グラフ</label>
+                        </div>
+                    </div>
+                    
+                    <button class="compare-btn" onclick="renderComparison()">🔄 比較を更新</button>
+                </div>
+                
+                <div class="comparison-chart-container">
+                    <div id="chart-legend-html" class="chart-legend-html"></div>
+                    <canvas id="comparisonChart" width="800" height="500"></canvas>
+                </div>
+                
+                <div class="comparison-data-table" id="comparisonDataTable">
+                </div>
+            </div>
+        </div>
+
+        <div id="discover-section" class="content-section">
+            <div class="discover-container">
+                <div class="discover-header">
+                    <h2>🔍 コンテンツ素材発見</h2>
+                    <p class="discover-subtitle">note記事の素材が見つかる検索・探索機能</p>
+                </div>
+                
+                <div class="discover-filters">
+                    <div class="filter-group">
+                        <label>カテゴリ:</label>
+                        <select id="discover-category">
+                            <option value="all">全てのカテゴリ</option>
+                            <option value="japan-ed">日本の教育</option>
+                            <option value="global-ed">世界の教育</option>
+                            <option value="ai-ed">AI×教育</option>
+                            <option value="programming">プログラミング教育</option>
+                            <option value="non-cognitive">非認知能力</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>ソース:</label>
+                        <select id="discover-source">
+                            <option value="all">全てのソース</option>
+                            <option value="research">研究機関</option>
+                            <option value="tutorial">チュートリアル</option>
+                            <option value="article">記事</option>
+                            <option value="reddit">Reddit</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>ブックマーク:</label>
+                        <select id="discover-bookmark">
+                            <option value="all">全て表示</option>
+                            <option value="saved">保存済みのみ</option>
+                        </select>
+                    </div>
+                    
+                    <button class="discover-btn" onclick="clearDiscoverFilters()">クリア</button>
+                </div>
+                
+                <div class="discover-search">
+                    <input type="text" id="discover-search-input" placeholder="トレンドを検索...（例：AI教育、PISA Finland）">
+                </div>
+                
+                <div class="discover-results" id="discover-results">
+                </div>
+                
+                <div class="saved-materials" id="saved-materials">
+                    <h3>📌 保存した素材</h3>
+                    <div class="saved-list" id="saved-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="inspiration-section" class="content-section">
+            <div class="inspiration-container">
+                <div class="inspiration-header">
+                    <h2>💼 教材開発の手がかり</h2>
+                    <p class="inspiration-subtitle">新しい教材開発のインスピレーションになる情報</p>
+                </div>
+                
+                <div class="inspiration-categories">
+                    <div class="inspiration-category" onclick="toggleInspirationCategory('curriculum')">
+                        <div class="category-header">
+                            <h3>📚 Curriculum Guides & 教案</h3>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="category-content" id="curriculum-content">
+                            <div class="inspiration-item">
+                                <h4>MIT Scratch Curriculum</h4>
+                                <p>K-12プログラミング教育のための包括的ガイド</p>
+                                <a href="https://scratch.mit.edu/" target="_blank" class="source-tag">MIT Scratch Official →</a>
+                                <button onclick="bookmarkInspiration('MIT Scratch Curriculum')">🔖 保存</button>
+                            </div>
+                            <div class="inspiration-item">
+                                <h4>Stanford AI Literacy Curriculum</h4>
+                                <p>AIリテラシー教育のための10ユニット構成プログラム</p>
+                                <a href="https://hai.stanford.edu/" target="_blank" class="source-tag">Stanford HAI →</a>
+                                <button onclick="bookmarkInspiration('Stanford AI Literacy')">🔖 保存</button>
+                            </div>
+                            <div class="inspiration-item">
+                                <h4>Finland現象ベース学習教案</h4>
+                                <p>跨学際的学習統合の実装例</p>
+                                <a href="https://www.oph.fi/" target="_blank" class="source-tag">Finnish Education →</a>
+                                <button onclick="bookmarkInspiration('Finland教案')">🔖 保存</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="inspiration-category" onclick="toggleInspirationCategory('best-practices')">
+                        <div class="category-header">
+                            <h3>🌟 世界のベストプラクティス</h3>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="category-content" id="best-practices-content">
+                            <div class="inspiration-item">
+                                <h4>Singapore教育システム改革</h4>
+                                <p>Ability-based評価と个性化学習の実践</p>
+                                <a href="https://www.moe.gov.sg/" target="_blank" class="source-tag">Singapore MOE →</a>
+                                <button onclick="bookmarkInspiration('Singapore改革')">🔖 保存</button>
+                            </div>
+                            <div class="inspiration-item">
+                                <h4>Estoniaデジタル教育戦略</h4>
+                                <p>全學校へのデジタルインフラ統合モデル</p>
+                                <a href="https://www.oph.fi/english/curricula-and-qualifications" target="_blank" class="source-tag">Finland Education →</a>
+                                <button onclick="bookmarkInspiration('Estonia戦略')">🔖 保存</button>
+                            </div>
+                            <div class="inspiration-item">
+                                <h4>Canadaインクルーシブ教育事例</h4>
+                                <p>多様な學習者への合理的 accommodation実践</p>
+                                <a href="https://www.unesco.org/en/education/inclusive-education" target="_blank" class="source-tag">UNESCO Inclusive →</a>
+                                <button onclick="bookmarkInspiration('Canadaインクルーシブ')">🔖 保存</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="inspiration-category" onclick="toggleInspirationCategory('trends')">
+                        <div class="category-header">
+                            <h3>📱 最新教授法トレンド</h3>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="category-content" id="trends-content">
+                            <div class="inspiration-item">
+                                <h4>生成AI活用教育</h4>
+                                <p>ChatGPT・Claude・Geminiを活用した新的教学法</p>
+                                <a href="https://www.oecd.org/education/" target="_blank" class="source-tag">OECD Education →</a>
+                                <button onclick="bookmarkInspiration('生成AI教育')">🔖 保存</button>
+                            </div>
+                            <div class="inspiration-item">
+                                <h4>Gamificationとゲームベース学習</h4>
+                                <p>エンゲージメント向上のための科学的アプローチ</p>
+                                <a href="https://www.sciencedirect.com/journal/computers-in-human-behavior" target="_blank" class="source-tag">Research on Gamification →</a>
+                                <button onclick="bookmarkInspiration('Gamification')">🔖 保存</button>
+                            </div>
+                            <div class="inspiration-item">
+                                <h4>VR/AR没入型学習</h4>
+                                <p>仮想現実技术在教育现场的應用</p>
+                                <a href="https://www.edutopia.org/" target="_blank" class="source-tag">Edutopia Resources →</a>
+                                <button onclick="bookmarkInspiration('VR/AR学習')">🔖 保存</button>
+                            </div>
+                            <div class="inspiration-item">
+                                <h4>アダプティブラーニング</h4>
+                                <p>AI驅動的个性化學習系統</p>
+                                <a href="https://www.khanacademy.org/" target="_blank" class="source-tag">Khan Academy →</a>
+                                <button onclick="bookmarkInspiration('アダプティブラーニング')">🔖 保存</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <footer>
+            <p>教育トレンドダッシュボード | AI自動収集 with MiniMax-M2.7</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
